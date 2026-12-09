@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Virtual Stock Portfolio Tracker</title>
+<meta name="description" content="StockHolding objects sorted by profit/loss using a Comparator, with live simulated price ticks.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📈</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="watermark">Created by Arshiya</div>
+<header class="top">
+  <div>
+    <h1>Virtual Stock Portfolio Tracker</h1>
+    <p class="sub">Holdings ranked by profit and loss, repriced live with simulated ticks.</p>
+  </div>
+  <div class="controls">
+    <span class="live" id="liveBadge"><i></i><span id="liveText">Live</span></span>
+    <label class="field-inline">Tick speed
+      <select id="speed">
+        <option value="2500">Slow</option>
+        <option value="1200" selected>Normal</option>
+        <option value="500">Fast</option>
+      </select>
+    </label>
+    <button class="btn" id="toggle" type="button">Pause</button>
+  </div>
+</header>
+
+<main>
+  <section class="summary" aria-label="Portfolio summary">
+    <div class="stat"><span>Current value</span><strong id="sValue">–</strong></div>
+    <div class="stat"><span>Amount invested</span><strong id="sInvested">–</strong></div>
+    <div class="stat"><span>Total profit / loss</span><strong id="sPnl">–</strong><small id="sPnlPct"></small></div>
+    <div class="stat"><span>Top performer</span><strong id="sBest">–</strong><small id="sBestPnl"></small></div>
+    <div class="stat"><span>Weakest holding</span><strong id="sWorst">–</strong><small id="sWorstPnl"></small></div>
+  </section>
+
+  <div class="grid">
+    <section class="card holdings" aria-labelledby="hTitle">
+      <div class="card-head">
+        <h2 id="hTitle">Holdings</h2>
+        <div class="seg" role="group" aria-label="Sort holdings by">
+          <button type="button" data-sort="pnlDesc" class="on">Highest profit</button>
+          <button type="button" data-sort="pnlAsc">Biggest loss</button>
+          <button type="button" data-sort="pctDesc">Return %</button>
+          <button type="button" data-sort="valueDesc">Value</button>
+          <button type="button" data-sort="symbolAsc">A–Z</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th><th>Stock</th><th class="r">Qty</th><th class="r">Buy</th><th class="r">Price</th>
+              <th>Trend</th><th class="r">Value</th><th class="bar-col">Profit / loss</th><th><span class="sr">Remove</span></th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <p class="empty" id="empty" hidden>No holdings yet. Add your first stock using the form.</p>
+    </section>
+
+    <aside class="side">
+      <section class="card">
+        <h2>Add a holding</h2>
+        <form id="addForm" novalidate>
+          <label>Symbol<input name="symbol" placeholder="e.g. WIPRO" maxlength="12" required autocomplete="off"></label>
+          <label>Company name<input name="name" placeholder="e.g. Wipro Ltd" maxlength="40" required autocomplete="off"></label>
+          <div class="two">
+            <label>Quantity<input name="qty" type="number" min="1" step="1" placeholder="10" required></label>
+            <label>Buy price (₹)<input name="buy" type="number" min="0.01" step="0.01" placeholder="450.00" required></label>
+          </div>
+          <label>Current price (₹) <em>optional, defaults to buy price</em><input name="cur" type="number" min="0.01" step="0.01"></label>
+          <p class="error" id="formError" role="alert"></p>
+          <button class="btn primary" type="submit">Add to portfolio</button>
+        </form>
+        <button class="link" id="reset" type="button">Reset to sample portfolio</button>
+      </section>
+
+      <section class="card code">
+        <h2>How the sorting works</h2>
+        <p>Each row is a <code>StockHolding</code> object. Sorting passes a different <code>Comparator</code> to the same list, as in the Java version.</p>
+<pre>List&lt;StockHolding&gt; list = portfolio.getHoldings();
+list.sort(Comparator
+    .comparingDouble(StockHolding::getProfitLoss)
+    .reversed());</pre>
+      </section>
+    </aside>
+  </div>
+  <p class="note">Prices are simulated for learning purposes and are not real market data.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
